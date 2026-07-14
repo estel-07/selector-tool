@@ -1,0 +1,9 @@
+[package]
+name = "selector-tool"
+version = "0.1.0"
+edition = "2021"
+authors = ["estel-07"]
+description = "Compute four-byte Solidity function selectors with a local Keccak-256 implementation."
+license = "MIT"
+
+[dependencies]
