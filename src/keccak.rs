@@ -107,3 +107,27 @@ pub fn keccak256(input: &[u8]) -> [u8; 32] {
     }
     digest
 }
+
+#[cfg(test)]
+mod tests {
+    use super::keccak256;
+
+    fn hex(bytes: &[u8]) -> String {
+        bytes.iter().map(|byte| format!("{byte:02x}")).collect()
+    }
+
+    #[test]
+    fn empty_input_matches_known_vector() {
+        assert_eq!(
+            hex(&keccak256(b"")),
+            "c5d2460186f7233c927e7db2dcc703c0e500b653ca82273b7bfad8045d85a470"
+        );
+    }
+
+    #[test]
+    fn input_longer_than_one_block_is_deterministic() {
+        let input = vec![0x61u8; 200];
+        assert_eq!(keccak256(&input), keccak256(&input));
+        assert_ne!(keccak256(&input), keccak256(&input[..199]));
+    }
+}

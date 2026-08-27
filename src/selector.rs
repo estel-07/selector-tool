@@ -150,3 +150,42 @@ impl SelectorIndex {
         found
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::{canonicalize, compute, hex_selector, SelectorError, SelectorIndex};
+
+    #[test]
+    fn transfer_selector_matches_known_value() {
+        assert_eq!(
+            hex_selector(&compute("transfer(address,uint256)")),
+            "0xa9059cbb"
+        );
+    }
+
+    #[test]
+    fn whitespace_inside_signatures_is_stripped() {
+        let canonical = canonicalize(" transfer( address , uint256 ) ").unwrap();
+        assert_eq!(canonical, "transfer(address,uint256)");
+    }
+
+    #[test]
+    fn empty_argument_list_is_allowed() {
+        assert_eq!(canonicalize("totalSupply()").unwrap(), "totalSupply()");
+    }
+
+    #[test]
+    fn missing_parentheses_is_rejected() {
+        assert_eq!(canonicalize("transfer"), Err(SelectorError::MissingParentheses));
+    }
+
+    #[test]
+    fn index_keeps_insertion_order_and_reports_no_collisions() {
+        let mut index = SelectorIndex::new();
+        index.insert("transfer(address,uint256)").unwrap();
+        index.insert("balanceOf(address)").unwrap();
+        assert_eq!(index.len(), 2);
+        assert_eq!(index.records()[0].canonical, "transfer(address,uint256)");
+        assert!(index.collisions().is_empty());
+    }
+}
